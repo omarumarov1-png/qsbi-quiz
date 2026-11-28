@@ -166,7 +166,7 @@
   }
   function roles() {
     document.title = 'Бизнес-мафия · роли';
-    app.innerHTML = '<section class="card"><span class="kick">9 ролей</span><h2 style="margin-top:6px">Кто есть кто в бизнес-городе</h2><p class="lede">У каждой роли — способность в игре и настоящая профессия или явление из мира бизнеса.</p></section>' +
+    app.innerHTML = '<section class="card"><span class="kick">9 ролей</span><h2 style="margin-top:6px">Кто есть кто в бизнес-городе</h2><p class="lede">У каждой роли — способность в игре и настоящая профессия или явление из мира бизнеса.</p><p style="margin:14px 0 0"><a class="btn btn-red" href="cards.html">' + ic('download') + ' Карточки ролей для печати</a></p></section>' +
       '<div class="roles">' + ORDER.map(function (k) { return roleCard(k); }).join('') + '</div>';
   }
 
