@@ -139,6 +139,17 @@
           '<div class="pcards">' + a.freeze.map(function (q) { return '<div class="pcard c1"><span class="lab">' + ic('eye') + ' Стоп-кадр</span>' + esc(q) + '</div>'; }).join('') + '</div>' +
           (a.twist ? '<div class="twist"><span class="lab">' + ic('bolt') + ' Поворот</span><p>' + esc(a.twist) + '</p></div>' : '') +
           '<div class="note gold">' + ic('brain') + '<span><b>Разбор:</b> ' + a.debrief.map(esc).join(' · ') + '</span></div>', 'spractice');
+      } else if (a.type === 'project') {
+        add('project', 'Практикум ' + no + 'проект · ' + a.minutes + ' мин', '«' + a.title + '»',
+          '<p class="hook">' + esc(a.brief) + '</p>' +
+          (a.materials && a.materials.length ? '<div class="mats"><span class="lab">' + ic('tools') + ' Понадобится</span>' + a.materials.map(function (m) { return '<span class="mat">' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
+          '<ol class="flow">' + a.steps.map(function (s, i) { return '<li><span class="n">' + (i + 1) + '</span><p>' + esc(s) + '</p></li>'; }).join('') + '</ol>' +
+          (a.rules && a.rules.length ? '<div class="note gold">' + ic('pen') + '<span><b>Условия:</b> ' + a.rules.map(esc).join(' · ') + '</span></div>' : '') + timer(a.minutes), 'spractice');
+        add('project2', 'Практикум ' + no + 'показ работ', 'Покажите, что получилось',
+          (a.twist ? '<div class="twist"><span class="lab">' + ic('bolt') + ' Сюрприз-условие</span><p>' + esc(a.twist) + '</p></div>' : '') +
+          '<div class="pcards"><div class="pcard c1"><span class="lab">' + ic('palette') + ' Показ</span>' + esc(a.showcase) + '</div>' +
+          '<div class="pcard c2"><span class="lab">' + ic('star') + ' Критерии</span><ul class="crit">' + a.criteria.map(function (c) { return '<li>' + ic('check') + ' ' + esc(c) + '</li>'; }).join('') + '</ul></div></div>' +
+          '<div class="note gold">' + ic('brain') + '<span><b>Обсуждаем:</b> ' + a.debrief.map(esc).join(' · ') + '</span></div>', 'spractice');
       } else if (a.type === 'case') {
         add('case', 'Практикум ' + no + 'реальный кейс · ' + a.minutes + ' мин', a.title,
           '<p class="hook">' + esc(a.hook) + '</p>' +
