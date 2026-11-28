@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Бизнес-мафия QSBI</title>
+<meta name="description" content="Бизнес-мафия: честные предприниматели против теневого картеля. Правила, роли и пульт ведущего.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="../icons/icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F6F8;--surface:#fff;--surface2:#F1F4F8;--line:rgba(16,24,40,.12);--ink:#14213D;--muted:#5B6678;--blue:#1F5FBF;--red:#C92A2A;--gold:#B07A00;--mint:#0F8A6A;
+  --night:#0E1024;--night2:#1A1D3A;--display:'Unbounded','Manrope',system-ui,sans-serif;--body:'Manrope',system-ui,-apple-system,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:500 16px/1.5 var(--body);background:linear-gradient(180deg,#fff 0,#F5F6F8 320px);background-attachment:fixed;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-block:18px 60px;min-height:100vh}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:10px}
+.ic{width:1.1em;height:1.1em;vertical-align:-.2em;flex:none}
+.app{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.badge{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,#14213D,#C92A2A);color:#fff;font-size:22px}
+.brand b{display:block;font:700 18px/1.1 var(--display)} .brand small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.links{display:flex;gap:16px;flex-wrap:wrap}.links a{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 16px;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 2px 0 rgba(16,24,40,.05),0 18px 40px -24px rgba(16,24,40,.35)}
+.kick{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.lede{color:var(--muted);font-weight:600;margin:10px 0 0;max-width:46em}
+.hero{position:relative;overflow:hidden;background:radial-gradient(60% 90% at 100% 0%,rgba(201,42,42,.12),transparent 60%),linear-gradient(135deg,#fff,#EEF1F8)}
+.hero h1{font-size:clamp(28px,5.4vw,46px);line-height:1.05;margin-top:8px}
+.hero h1 em{font-style:normal;color:var(--red)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:18px}
+.side{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.side b{font:700 17px var(--display)} .side p{margin:0;font-weight:600;font-size:14.5px}
+.side.good{background:#E8F1FD;border:1px solid #BCD3F3}.side.good b{color:var(--blue)}
+.side.bad{background:var(--night);color:#fff}.side.bad b{color:#FF8787}.side.bad p{color:#D3D6EE}
+.vsm{display:grid;place-items:center;font:700 22px var(--display);color:var(--muted)}
+@media (max-width:640px){.vs{grid-template-columns:1fr}.vsm{padding:2px}}
+.sect{display:flex;flex-direction:column;gap:14px}
+.sect h2{font-size:clamp(20px,3.2vw,26px)}
+.phases{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.phase{border-radius:16px;padding:18px;position:relative;overflow:hidden}
+.phase.day{background:linear-gradient(135deg,#FFF6DA,#fff);border:1px solid #F0D98C}
+.phase.night{background:linear-gradient(135deg,#1A1D3A,#0E1024);color:#fff}
+.phase .ph{font:700 12px var(--display);letter-spacing:.14em;text-transform:uppercase}
+.phase.day .ph{color:var(--gold)} .phase.night .ph{color:#9FB4FF}
+.phase h3{font-size:20px;margin:6px 0 8px}
+.phase ol{margin:0;padding-left:20px;display:grid;gap:6px;font-weight:600}
+.phase.night ol{color:#E3E6FA}
+.phase::after{content:"";position:absolute;right:-24px;top:-24px;width:96px;height:96px;border-radius:50%}
+.phase.day::after{background:radial-gradient(circle,#FFC93C 0 40%,rgba(255,201,60,.25) 41% 60%,transparent 61%)}
+.phase.night::after{background:radial-gradient(circle at 35% 35%,#E9EEFF 0 38%,transparent 39%);box-shadow:inset -18px -10px 0 0 #1A1D3A}
+.rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.rule{background:var(--surface2);border-radius:14px;padding:14px 16px;font-weight:600;display:flex;gap:12px;align-items:flex-start}
+.rule .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--display);background:var(--ink);color:#fff}
+.rule b{display:block;font:700 15px var(--display);margin-bottom:2px}
+.roles{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.role{position:relative;border-radius:18px;padding:18px 18px 16px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px}
+.role.bad{background:linear-gradient(160deg,#1C1F40,#0E1024);color:#fff;border-color:#2B2F5C}
+.role.solo{background:linear-gradient(160deg,#3B1A40,#160B1F);color:#fff}
+.role .blob{position:absolute;right:-18px;top:-18px;width:110px;height:110px;border-radius:62% 38% 55% 45%/48% 58% 42% 52%;background:var(--c);opacity:.95;display:grid;place-items:center;color:#fff;font-size:44px;padding:14px 18px 0 0}
+.role .blob svg,.role .blob .ic{width:1em;height:1em}
+.role .team{font:700 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.role h3{font-size:20px;padding-right:86px}
+.role .was{font-size:13px;font-weight:700;color:var(--muted)} .role.bad .was,.role.solo .was{color:#AEB3D9}
+.role p{margin:0;font-weight:600}
+.role .fact{margin-top:auto;font-size:13.5px;border-top:1px dashed var(--line);padding-top:10px;color:var(--muted)}
+.role.bad .fact,.role.solo .fact{border-color:rgba(255,255,255,.2);color:#C8CCEB}
+.role .fact b{color:inherit}
+.events{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+.ev{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px;box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;gap:6px}
+.ev b{font:700 15px var(--display)} .ev p{margin:0;font-weight:600;font-size:14px}
+.ev .ek{font:700 10px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.table{width:100%;border-collapse:collapse;font-weight:600;font-size:14.5px;min-width:520px}
+.table th,.table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}
+.table th{font:700 12px var(--display);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.table td:first-child,.table th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+/* host tool */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;padding:13px 20px;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none}
+.btn-dark{background:var(--ink);color:#fff}.btn-red{background:var(--red);color:#fff}.btn-ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.field input,.field textarea{border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:600 16px var(--body);color:var(--ink);background:#fff}
+.field textarea{min-height:110px;resize:vertical}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:700 20px var(--display);cursor:pointer}
+.stepper output{font:700 28px var(--display);min-width:48px;text-align:center}
+.mix{display:flex;flex-wrap:wrap;gap:8px}
+.mix span{border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;background:var(--surface2)}
+.mix span.bad{background:var(--night);color:#fff}
+.reveal{min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.reveal .who{font:700 clamp(24px,4vw,34px) var(--display)}
+.rcard{width:min(100%,380px);text-align:left}
+.rcard .role h3{padding-right:96px}
+.night{background:linear-gradient(160deg,#1A1D3A,#0E1024);color:#fff;border-color:#2B2F5C}
+.night .lede,.night .muted{color:#C8CCEB}
+.script{display:flex;flex-direction:column;gap:12px}
+.say{font:700 clamp(20px,3vw,28px)/1.3 var(--display)}
+.say small{display:block;font:600 15px var(--body);color:#AEB3D9;margin-top:6px}
+.plist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.pl{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;cursor:pointer;color:var(--ink);text-align:left}
+.pl small{color:var(--muted);font-weight:700;font-size:12.5px}
+.pl.out{opacity:.45;text-decoration:line-through}
+.pl .rl{font-size:12px;border-radius:999px;padding:3px 8px;background:var(--surface2)}
+.pl .rl.bad{background:var(--night);color:#fff}
+.timer{font:700 clamp(40px,8vw,72px) var(--display);font-variant-numeric:tabular-nums}
+.winner{font:700 clamp(24px,4vw,36px) var(--display);text-align:center;padding:20px}
+.evdraw{max-width:420px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding-top:8px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <a class="brand" href="#rules"><div class="badge" id="logo"></div><div><b>Бизнес-мафия</b><small>QSBI · игра для класса</small></div></a>
+    <nav class="links"><a href="../practicum/">Практикум</a><a href="../lessons.html">Уроки</a><a href="../index.html">← Квиз-арена</a></nav>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="app"></div>
+  <footer>QSBI · Бизнес-мафия — игра на основе классической «Мафии» в бизнес-сеттинге. Роли и события вымышлены.</footer>
+</div>
+<script src="../icons.js"></script>
+<script src="mafia.js"></script>
+</body>
+</html>
