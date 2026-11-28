@@ -125,43 +125,48 @@
         var v = L[x[0]]; return '<div class="pcard c' + (i ? 2 : 1) + '"><span class="lab">' + ic(x[1]) + ' ' + x[2] + '</span>' + esc(v.text) + (v.link ? '<em class="link">Связь с темой: ' + esc(v.link) + '</em>' : '') + '</div>'; }).join('') + '</div>');
     if (L.fact) add('fact', 'А вы знали?', 'Интересный факт из мира бизнеса', '<p class="big fact">' + ic('sparkles') + ' ' + esc(L.fact) + '</p>', 'sdark');
 
-    // ---- practice: every scene / case is two slides (do it → talk it through)
-    var LETTER = ['А', 'Б', 'В', 'Г'];
+    // ---- practice (redesigned 2026-11-29): scene = film set, case = breaking news + game show + reveal, project = sketchbook
+    var LETTER = ['А', 'Б', 'В', 'Г'], ACT = ['I', 'II', 'III', 'IV', 'V'];
     var timer = function (min) { return '<div class="ptimer" data-min="' + min + '"><button class="tbtn" data-timer title="Таймер по желанию">' + ic('timer') + ' <span>' + min + ' мин</span></button></div>'; };
+    var cap = function (t) { t = String(t); return t.charAt(0).toUpperCase() + t.slice(1); };
+    var secret = function (t) { var m = String(t).match(/^(Секрет|Твой секрет):\s*(.*)$/); return m ? '<span class="secret">' + ic('eye') + ' секрет</span>' + esc(m[2]) : esc(t); };
     (L.practice || []).forEach(function (a, n) {
-      var no = (L.practice.length > 1 ? (n + 1) + '/' + L.practice.length + ' · ' : '');
+      var no = (L.practice.length > 1 ? 'Практикум ' + (n + 1) + '/' + L.practice.length + ' · ' : 'Практикум · ');
       if (a.type === 'scene') {
-        add('scene', 'Практикум ' + no + 'сценка · ' + a.minutes + ' мин', '«' + a.title + '»',
-          '<p class="big">' + esc(a.setting) + '</p>' +
-          '<div class="roles">' + a.roles.map(function (r, i) { return '<div class="role c' + (i % 4) + '"><b>' + esc(r.name) + '</b><p>' + esc(r.task) + '</p></div>'; }).join('') + '</div>' +
-          '<ol class="flow">' + a.steps.map(function (s, i) { return '<li><span class="n">' + (i + 1) + '</span><p>' + esc(s) + '</p></li>'; }).join('') + '</ol>' + timer(a.minutes), 'spractice');
-        add('scene2', 'Практикум ' + no + 'стоп-кадр', 'Стоп! Что сейчас происходит?',
-          '<div class="pcards">' + a.freeze.map(function (q) { return '<div class="pcard c1"><span class="lab">' + ic('eye') + ' Стоп-кадр</span>' + esc(q) + '</div>'; }).join('') + '</div>' +
-          (a.twist ? '<div class="twist"><span class="lab">' + ic('bolt') + ' Поворот</span><p>' + esc(a.twist) + '</p></div>' : '') +
-          '<div class="note gold">' + ic('brain') + '<span><b>Разбор:</b> ' + a.debrief.map(esc).join(' · ') + '</span></div>', 'spractice');
+        add('scene', no + 'сцена · дубль 1 · ' + a.minutes + ' мин', a.title,
+          '<p class="synopsis"><span class="tag">Синопсис</span>' + esc(a.setting) + '</p>' +
+          '<div class="cast">' + a.roles.map(function (r, i) { return '<div class="castcard cc' + (i % 5) + '"><span class="ctag">Роль ' + (i + 1) + '</span><b>' + esc(r.name) + '</b><p>' + secret(r.task) + '</p></div>'; }).join('') + '</div>' +
+          '<ol class="acts">' + a.steps.map(function (t, i) { return '<li><span class="actn">Акт ' + (ACT[i] || i + 1) + '</span><p>' + esc(t) + '</p></li>'; }).join('') + '</ol>' +
+          '<div class="pfoot"><span class="action">' + ic('play') + ' Мотор!</span>' + timer(a.minutes) + '</div>', 'spractice pscene');
+        add('scene2', no + 'стоп-кадр', 'Стоп! Замрите!',
+          '<div class="freeze">' + a.freeze.map(function (q) { return '<p>' + esc(cap(q.replace(/^Стоп-кадр!\s*/, ''))) + '</p>'; }).join('') + '</div>' +
+          (a.twist ? '<div class="plot"><span class="lab">' + ic('bolt') + ' Поворот сюжета</span><p>' + esc(cap(a.twist.replace(/^Поворот:\s*/, ''))) + '</p></div>' : '') +
+          '<div class="debrief"><span class="lab">' + ic('brain') + ' После сцены</span>' + a.debrief.map(function (d) { return '<span class="dq">' + esc(d) + '</span>'; }).join('') + '</div>', 'spractice pscene');
       } else if (a.type === 'project') {
-        add('project', 'Практикум ' + no + 'проект · ' + a.minutes + ' мин', '«' + a.title + '»',
-          '<p class="hook">' + esc(a.brief) + '</p>' +
-          (a.materials && a.materials.length ? '<div class="mats"><span class="lab">' + ic('tools') + ' Понадобится</span>' + a.materials.map(function (m) { return '<span class="mat">' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
-          '<ol class="flow">' + a.steps.map(function (s, i) { return '<li><span class="n">' + (i + 1) + '</span><p>' + esc(s) + '</p></li>'; }).join('') + '</ol>' +
-          (a.rules && a.rules.length ? '<div class="note gold">' + ic('pen') + '<span><b>Условия:</b> ' + a.rules.map(esc).join(' · ') + '</span></div>' : '') + timer(a.minutes), 'spractice');
-        add('project2', 'Практикум ' + no + 'показ работ', 'Покажите, что получилось',
-          (a.twist ? '<div class="twist"><span class="lab">' + ic('bolt') + ' Сюрприз-условие</span><p>' + esc(a.twist) + '</p></div>' : '') +
-          '<div class="pcards"><div class="pcard c1"><span class="lab">' + ic('palette') + ' Показ</span>' + esc(a.showcase) + '</div>' +
-          '<div class="pcard c2"><span class="lab">' + ic('star') + ' Критерии</span><ul class="crit">' + a.criteria.map(function (c) { return '<li>' + ic('check') + ' ' + esc(c) + '</li>'; }).join('') + '</ul></div></div>' +
-          '<div class="note gold">' + ic('brain') + '<span><b>Обсуждаем:</b> ' + a.debrief.map(esc).join(' · ') + '</span></div>', 'spractice');
+        add('project', no + 'проект · ' + a.minutes + ' мин', a.title,
+          '<p class="brief">' + esc(a.brief) + '</p>' +
+          (a.materials && a.materials.length ? '<div class="kit"><span class="lab">' + ic('tools') + ' Набор</span>' + a.materials.map(function (m) { return '<span class="kitem">' + ic('check') + ' ' + esc(m) + '</span>'; }).join('') + '</div>' : '') +
+          '<ol class="stickies">' + a.steps.map(function (t, i) { return '<li class="st' + (i % 4) + '"><span class="sn">' + (i + 1) + '</span><p>' + esc(t) + '</p></li>'; }).join('') + '</ol>' +
+          (a.rules && a.rules.length ? '<div class="redpen"><span class="lab">' + ic('pen') + ' Условия</span>' + a.rules.map(function (r) { return '<span>' + esc(r) + '</span>'; }).join('') + '</div>' : '') +
+          '<div class="pfoot"><span class="action">' + ic('palette') + ' Рисуем!</span>' + timer(a.minutes) + '</div>', 'spractice pproj');
+        add('project2', no + 'вернисаж', 'Выставка работ',
+          (a.twist ? '<div class="surprise"><span class="lab">' + ic('sparkles') + ' Карточка-сюрприз</span><p>' + esc(cap(a.twist.replace(/^Сюрприз:\s*/, ''))) + '</p></div>' : '') +
+          '<div class="gallery"><div class="frame"><span class="lab">' + ic('photo') + ' Как показываем</span><p>' + esc(a.showcase) + '</p></div>' +
+          '<div class="jury"><span class="lab">' + ic('trophy') + ' Жюри смотрит на</span>' + a.criteria.map(function (c) { return '<span class="jc">' + ic('star') + ' ' + esc(c) + '</span>'; }).join('') + '</div></div>' +
+          '<div class="debrief"><span class="lab">' + ic('brain') + ' Обсуждаем</span>' + a.debrief.map(function (d) { return '<span class="dq">' + esc(d) + '</span>'; }).join('') + '</div>', 'spractice pproj');
       } else if (a.type === 'case') {
-        add('case', 'Практикум ' + no + 'реальный кейс · ' + a.minutes + ' мин', a.title,
-          '<p class="hook">' + esc(a.hook) + '</p>' +
-          '<div class="story">' + a.story.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('') + '<span class="src">' + ic('book') + ' ' + esc(a.source) + '</span></div>' +
-          '<p class="big"><b>' + esc(a.question) + '</b></p>' +
-          '<div class="votes">' + a.options.map(function (o, i) { return '<button class="vote" data-vote><span class="vl">' + LETTER[i] + '</span><span class="vt">' + esc(o) + '</span><span class="vc">0</span></button>'; }).join('') + '</div>' +
-          '<p class="sub vhint">Нажимайте на вариант, чтобы посчитать поднятые руки.</p>' +
-          '<div class="note gold">' + ic('users') + '<span><b>Задание командам:</b> ' + esc(a.teams.replace(/^Команды:\s*/, '')) + '</span></div>' + timer(a.minutes), 'spractice');
-        add('case2', 'Практикум ' + no + 'реальный кейс', 'Что было на самом деле',
-          '<div class="votes done">' + a.options.map(function (o, i) { return '<div class="vote' + (i === a.answerIndex ? ' right' : '') + '"><span class="vl">' + LETTER[i] + '</span><span class="vt">' + esc(o) + '</span>' + (i === a.answerIndex ? ic('check') : '') + '</div>'; }).join('') + '</div>' +
-          '<p class="big">' + esc(a.reveal) + '</p>' +
-          '<div class="note gold">' + ic('bulb') + '<span><b>Вывод:</b> ' + esc(a.takeaway) + '</span></div>', 'spractice');
+        add('case', no + 'реальная история · ' + a.minutes + ' мин', a.title,
+          '<div class="ticker"><span>' + ic('flame') + ' Срочно</span><b>' + esc(a.hook) + '</b></div>' +
+          '<div class="dossier">' + a.story.map(function (t, i) { return '<p><span class="dn">' + (i + 1) + '</span>' + esc(t) + '</p>'; }).join('') + '</div>' +
+          '<span class="stamp">' + ic('book') + ' ' + esc(a.source) + '</span>', 'spractice pcase');
+        add('casev', no + 'ваш прогноз', a.question,
+          '<div class="votes show">' + a.options.map(function (o, i) { return '<button class="vote v' + i + '" data-vote><span class="vl">' + LETTER[i] + '</span><span class="vt">' + esc(o) + '</span><span class="vc">0</span></button>'; }).join('') + '</div>' +
+          '<p class="sub vhint">Руки вверх — и нажимайте на вариант, чтобы посчитать голоса.</p>' +
+          '<div class="mission"><span class="lab">' + ic('users') + ' Миссия командам</span><p>' + esc(cap(a.teams.replace(/^Команды:\s*/, ''))) + '</p></div>' + timer(a.minutes), 'spractice pcase');
+        add('case2', no + 'разгадка', 'Что было на самом деле',
+          '<div class="votes done">' + a.options.map(function (o, i) { return '<div class="vote v' + i + (i === a.answerIndex ? ' right' : '') + '"><span class="vl">' + LETTER[i] + '</span><span class="vt">' + esc(o) + '</span>' + (i === a.answerIndex ? ic('check') : '') + '</div>'; }).join('') + '</div>' +
+          '<p class="big reveal-text">' + esc(a.reveal) + '</p>' +
+          '<div class="moral"><span class="lab">' + ic('bulb') + ' Мораль</span><p>' + esc(a.takeaway) + '</p></div>', 'spractice pcase');
       }
     });
 
