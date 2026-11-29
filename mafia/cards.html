@@ -68,7 +68,7 @@ body{margin:0;background:#E9ECF2;font-family:var(--body);color:var(--ink)}
     return '<div class="card'+(r.dark?' dark':'')+'" style="--c:'+r.c+';--b:'+r.b+'"><div class="in"><div class="band"><span>'+esc(r.team)+'</span><span>QSBI</span></div>'+
       '<div class="art"><span class="d1"></span><span class="d2"></span><span class="blob">'+ic(r.icon)+'</span></div>'+
       '<div class="body"><div class="name">'+esc(r.name)+'</div>'+(r.co?'<div class="co">Твоя компания: '+esc(r.co)+'</div>':'')+'<div class="does">'+esc(r.does)+'</div>'+
-      '<div class="foot"><span>QSBI · Бизнес-мафия</span><span>секрет</span></div></div></div></div>';
+      '<div class="foot"><span>QSBI · Бизнес-мафия</span></div></div></div></div>';
   }
   function back(){return '<div class="card back"><div class="in"><div class="logo">'+ic('shield')+'</div><b>Бизнес-мафия</b><span>Теневой картель</span></div></div>';}
   function render(){
