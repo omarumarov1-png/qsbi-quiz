@@ -253,6 +253,28 @@
     hint.textContent = state.level === 3 ? T('lv3hint') : state.level === 2 ? T('lv2hint') : '';
     hint.hidden = !hint.textContent;
   }
+  // compact level switch used inside the quiz and on the result screen
+  function hasLevels(){
+    return QI18N.lang() !== 'en' && filterPool(state.grade, state.lesson, 'all').some(function(q){ return lvOf(q) > 1; });
+  }
+  function renderLevelSwitch(box, suggest){
+    box.innerHTML = '';
+    LEVELS.forEach(function(lv){
+      var n = filterPool(state.grade, state.lesson, lv).length;
+      var b = el('button', 'lvl-' + lv + (state.level === lv ? ' active' : '') + (suggest === lv ? ' suggest' : ''));
+      b.type = 'button';
+      var d = el('span', 'lvl-dots'); for(var i=1;i<=3;i++) d.appendChild(el('i', i <= lv ? 'on' : '')); b.appendChild(d);
+      b.appendChild(el('span', '', T('lv' + lv)));
+      b.disabled = n === 0;
+      b.setAttribute('aria-pressed', state.level === lv ? 'true' : 'false');
+      b.onclick = function(){
+        if(state.level === lv && box.id === 'quiz-level') return;
+        state.level = lv; syncUrl(); startRun();
+        toast(T('levelStarted', {lv: T('lv' + lv)}));
+      };
+      box.appendChild(b);
+    });
+  }
   function renderPoolInfo(){
     var pool = filterPool(state.grade, state.lesson);
     poolCountEl.textContent = pool.length;
@@ -287,6 +309,9 @@
     state.order = shuffle(pool).slice(0, n);
     state.idx = 0; state.score = 0; state.wrong = 0; state.streak = 0; state.maxStreak = 0; state.review = [];
     renderMilestones();
+    var ql = document.getElementById('quiz-level');
+    ql.hidden = !hasLevels();
+    if(!ql.hidden) renderLevelSwitch(ql);
     showScreen('quiz');
     renderQuestion();
   }
@@ -508,6 +533,12 @@
     if(r.record === 'partial') bestNote.textContent = T('early', {n: r.total, m: state.order.length});
     else if(r.record === 'new') bestNote.innerHTML = ICON('medal') + ' ' + (r.prevBest ? T('newRecord', {p: r.prevBest}) : T('firstResult'));
     else bestNote.textContent = T('best', {p: r.prevBest});
+    var rlw = document.getElementById('result-level-wrap');
+    rlw.hidden = !hasLevels();
+    if(!rlw.hidden){
+      var next = (r.pct >= 80 && !r.partial && typeof state.level === 'number' && state.level < 3) ? state.level + 1 : null;
+      renderLevelSwitch(document.getElementById('result-level'), next);
+    }
     reviewWrap.hidden = !state.review.length;
     reviewList.innerHTML = '';
     state.review.forEach(function(src){
