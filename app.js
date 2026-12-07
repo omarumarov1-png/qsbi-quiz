@@ -13,11 +13,12 @@
   ALL_GRADES.sort(function(a,b){return a-b;});
   ALL_LESSONS.sort(function(a,b){return a-b;});
   var COUNT_OPTS = [5,10,15,'max'];
+  var LEVELS = [1,2,3];
   var T = QI18N.t, LQ = QI18N.q;   // UI strings and the question in the current language (i18n.js)
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var state = {
-    grade: 'all', lesson: 'all', count: 10,
+    grade: 'all', lesson: 'all', count: 10, level: 1,
     order: [], idx: 0, score: 0, wrong: 0, streak: 0, maxStreak: 0,
     review: [], locked: false, current: null
   };
@@ -26,20 +27,23 @@
   // GitHub Pages: ?g=5&l=20&n=10   ·   claude.ai artifact (only a plain #name survives): #g5-l20-n10
   var USE_HASH = /claude\.ai|claudeusercontent/.test(location.hostname);
   (function readParams(){
-    var g, l, n;
+    var g, l, n, v;
     var h = (location.hash || '').replace('#','');
     var m;
     if((m = h.match(/(?:^|-)g(\d+)/))) g = parseInt(m[1],10);
     if((m = h.match(/(?:^|-)l(\d+)/))) l = parseInt(m[1],10);
     if((m = h.match(/(?:^|-)n(\d+|max)/))) n = m[1];
+    if((m = h.match(/(?:^|-)v(\d|all)/))) v = m[1];
     try{
       var p = new URLSearchParams(location.search);
       if(p.get('g')) g = parseInt(p.get('g'),10);
       if(p.get('l')) l = parseInt(p.get('l'),10);
       if(p.get('n')) n = p.get('n');
+      if(p.get('lv')) v = p.get('lv');
     }catch(e){}
     if(ALL_GRADES.indexOf(g) !== -1) state.grade = g;
     if(ALL_LESSONS.indexOf(l) !== -1) state.lesson = l;
+    if(v === 'all') state.level = 'all'; else if(LEVELS.indexOf(parseInt(v,10)) !== -1) state.level = parseInt(v,10);
     if(n === 'max') state.count = 'max';
     else if(COUNT_OPTS.indexOf(parseInt(n,10)) !== -1) state.count = parseInt(n,10);
   })();
@@ -50,6 +54,7 @@
       if(state.grade !== 'all') hp.push('g' + state.grade);
       if(state.lesson !== 'all') hp.push('l' + state.lesson);
       if(state.count !== 10) hp.push('n' + state.count);
+      if(state.level !== 1) hp.push('v' + state.level);
       if(QI18N.lang() === 'en') hp.push('en');
       return base + (hp.length ? '#' + hp.join('-') : '');
     }
@@ -57,6 +62,7 @@
     if(state.grade !== 'all') parts.push('g=' + state.grade);
     if(state.lesson !== 'all') parts.push('l=' + state.lesson);
     if(state.count !== 10) parts.push('n=' + state.count);
+    if(state.level !== 1) parts.push('lv=' + state.level);
     if(QI18N.lang() === 'en') parts.push('lang=en');
     return base + (parts.length ? '?' + parts.join('&') : '');
   }
@@ -69,9 +75,13 @@
     }catch(e){}
   }
 
-  function filterPool(grade, lesson){
+  // level 1 = the original bank («Лёгкий»); 2 «Средний», 3 «Сложный» (Russian only for now)
+  function lvOf(q){ return q.lv || 1; }
+  function levelOk(q, level){ return (level === 'all' || lvOf(q) === level) && (QI18N.lang() !== 'en' || lvOf(q) === 1); }
+  function filterPool(grade, lesson, level){
+    if(level === undefined) level = state.level;
     return QUESTIONS.filter(function(q){
-      return (grade === 'all' || q.g === grade) && (lesson === 'all' || q.l === lesson);
+      return (grade === 'all' || q.g === grade) && (lesson === 'all' || q.l === lesson) && levelOk(q, level);
     });
   }
   function lessonsAvailable(grade){
@@ -84,7 +94,7 @@
     for(var i=a.length-1;i>0;i--){ var j = Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
     return a;
   }
-  function keyFor(grade, lesson){ return 'qsbiquiz_best_'+grade+'_'+lesson; }
+  function keyFor(grade, lesson){ return 'qsbiquiz_best_'+grade+'_'+lesson + (state.level === 1 ? '' : '_lv' + state.level); }
 
   // In the bank the correct answer is always opts[0]; every time a question is shown
   // the options are shuffled, so the right answer lands on a random letter.
@@ -149,6 +159,7 @@
   var gradeGrid = document.getElementById('grade-grid');
   var lessonChips = document.getElementById('lesson-chips');
   var countChips = document.getElementById('count-chips');
+  var levelChips = document.getElementById('level-chips');
   var poolCountEl = document.getElementById('pool-count');
   var startBtn = document.getElementById('start-btn');
   var bestLine = document.getElementById('best-line');
@@ -220,6 +231,28 @@
       countChips.appendChild(c);
     });
   }
+  function renderLevelChips(){
+    var card = document.getElementById('level-card');
+    var en = QI18N.lang() === 'en';
+    // levels 2–3 exist for grades 5–11 (Russian only for now); hide the picker where there is nothing to pick
+    var hasLv = !en && filterPool(state.grade, state.lesson, 'all').some(function(q){ return lvOf(q) > 1; });
+    card.hidden = !hasLv;
+    if(!hasLv){ state.level = 1; return; }
+    levelChips.innerHTML = '';
+    LEVELS.concat(['all']).forEach(function(lv){
+      var n = filterPool(state.grade, state.lesson, lv).length;
+      var c = el('button', 'chip lvl-chip lvl-' + lv + (state.level===lv ? ' active' : ''));
+      if(lv !== 'all'){ var d = el('span', 'lvl-dots'); for(var i=1;i<=3;i++) d.appendChild(el('i', i <= lv ? 'on' : '')); c.appendChild(d); }
+      c.appendChild(el('span', 'lvl-name', T(lv === 'all' ? 'lvAll' : 'lv' + lv)));
+      c.appendChild(el('small', 'lvl-n', String(n)));
+      c.disabled = n === 0;
+      c.onclick = function(){ state.level = lv; renderAll(); };
+      levelChips.appendChild(c);
+    });
+    var hint = document.getElementById('level-hint');
+    hint.textContent = state.level === 3 ? T('lv3hint') : state.level === 2 ? T('lv2hint') : '';
+    hint.hidden = !hint.textContent;
+  }
   function renderPoolInfo(){
     var pool = filterPool(state.grade, state.lesson);
     poolCountEl.textContent = pool.length;
@@ -229,7 +262,7 @@
     else { bestLine.hidden = true; }
   }
   function renderAll(){
-    renderGradeGrid(); renderLessonChips(); renderCountChips(); renderPoolInfo(); syncUrl();
+    renderGradeGrid(); renderLessonChips(); renderLevelChips(); renderCountChips(); renderPoolInfo(); syncUrl();
     document.getElementById('footer-stats').textContent =
       T('footer', {q: QUESTIONS.length, g: ALL_GRADES.length, a: ALL_LESSONS[0], b: ALL_LESSONS[ALL_LESSONS.length-1]});
   }

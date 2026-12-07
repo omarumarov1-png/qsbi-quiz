@@ -358,6 +358,15 @@ canvas#bg-symbols{position:fixed;inset:0;z-index:0;pointer-events:none;}
 .lesson-chip .ln{font-family:var(--display);font-weight:600;font-size:12px;opacity:.75;}
 .lesson-chip .lt{min-width:0;}
 #lesson-chips.with-topics{display:grid;grid-template-columns:1fr;gap:8px;}
+.lvl-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+#level-chips .lvl-chip{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;padding:12px 14px;border-radius:14px;min-width:0;text-align:left;}
+#level-chips .lvl-chip.lvl-all{grid-template-columns:1fr auto;}
+.lvl-dots{display:flex;gap:3px;}.lvl-dots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.22;}.lvl-dots i.on{opacity:1;}
+.lvl-1 .lvl-dots i.on{background:#22a06b;}.lvl-2 .lvl-dots i.on{background:#e8a317;}.lvl-3 .lvl-dots i.on{background:#e5484d;}
+.lvl-chip.active .lvl-dots i.on{background:currentColor;}
+.lvl-name{font-weight:700;white-space:nowrap;}.lvl-n{opacity:.65;font-size:12px;}
+.lvl-hint{margin:10px 2px 0;font-size:14px;opacity:.8;}
+@media (min-width:700px){.lvl-row{grid-template-columns:repeat(4,minmax(0,1fr));}}
 #lesson-chips.with-topics .chip{border-radius:12px;padding:11px 14px;justify-content:flex-start;}
 .topic-tag{display:inline-flex;align-items:center;gap:7px;}
 .topic-tag .ico{width:15px;height:15px;color:var(--pink);}
@@ -689,6 +698,12 @@ html[data-theme="light"] .theme-sw{border:2px solid var(--outline);background:#f
     <div class="card">
       <span class="section-label"><span class="dot"></span><span data-i18n="lesson">Урок</span></span>
       <div class="chip-row" id="lesson-chips"></div>
+    </div>
+
+    <div class="card" id="level-card">
+      <span class="section-label"><span class="dot"></span><span data-i18n="level">Уровень</span></span>
+      <div class="chip-row lvl-row" id="level-chips"></div>
+      <p class="lvl-hint" id="level-hint" hidden></p>
     </div>
 
     <div class="card">
