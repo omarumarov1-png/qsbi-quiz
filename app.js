@@ -236,27 +236,24 @@
     var en = QI18N.lang() === 'en';
     // levels 2–3 exist for grades 5–11 (Russian only for now); hide the picker where there is nothing to pick
     var hasLv = !en && filterPool(state.grade, state.lesson, 'all').some(function(q){ return lvOf(q) > 1; });
-    card.hidden = !hasLv;
-    if(!hasLv){ state.level = 1; return; }
+    card.hidden = false;
+    if(!hasLv) state.level = 1;
     levelChips.innerHTML = '';
     LEVELS.concat(['all']).forEach(function(lv){
       var n = filterPool(state.grade, state.lesson, lv).length;
       var c = el('button', 'chip lvl-chip lvl-' + lv + (state.level===lv ? ' active' : ''));
       if(lv !== 'all'){ var d = el('span', 'lvl-dots'); for(var i=1;i<=3;i++) d.appendChild(el('i', i <= lv ? 'on' : '')); c.appendChild(d); }
       c.appendChild(el('span', 'lvl-name', T(lv === 'all' ? 'lvAll' : 'lv' + lv)));
-      c.appendChild(el('small', 'lvl-n', String(n)));
+      c.appendChild(el('small', 'lvl-n', n === 0 && lv !== 1 ? T('soon') : String(n)));
       c.disabled = n === 0;
       c.onclick = function(){ state.level = lv; renderAll(); };
       levelChips.appendChild(c);
     });
     var hint = document.getElementById('level-hint');
-    hint.textContent = state.level === 3 ? T('lv3hint') : state.level === 2 ? T('lv2hint') : '';
+    hint.textContent = !hasLv ? T(en ? 'lvSoonEn' : 'lvSoon') : state.level === 3 ? T('lv3hint') : state.level === 2 ? T('lv2hint') : '';
     hint.hidden = !hint.textContent;
   }
   // compact level switch used inside the quiz and on the result screen
-  function hasLevels(){
-    return QI18N.lang() !== 'en' && filterPool(state.grade, state.lesson, 'all').some(function(q){ return lvOf(q) > 1; });
-  }
   function renderLevelSwitch(box, suggest){
     box.innerHTML = '';
     LEVELS.forEach(function(lv){
@@ -266,6 +263,7 @@
       var d = el('span', 'lvl-dots'); for(var i=1;i<=3;i++) d.appendChild(el('i', i <= lv ? 'on' : '')); b.appendChild(d);
       b.appendChild(el('span', '', T('lv' + lv)));
       b.disabled = n === 0;
+      if(n === 0) b.title = T('soon');
       b.setAttribute('aria-pressed', state.level === lv ? 'true' : 'false');
       b.onclick = function(){
         if(state.level === lv && box.id === 'quiz-level') return;
@@ -310,8 +308,8 @@
     state.idx = 0; state.score = 0; state.wrong = 0; state.streak = 0; state.maxStreak = 0; state.review = [];
     renderMilestones();
     var ql = document.getElementById('quiz-level');
-    ql.hidden = !hasLevels();
-    if(!ql.hidden) renderLevelSwitch(ql);
+    ql.hidden = false;
+    renderLevelSwitch(ql);
     showScreen('quiz');
     renderQuestion();
   }
@@ -534,8 +532,8 @@
     else if(r.record === 'new') bestNote.innerHTML = ICON('medal') + ' ' + (r.prevBest ? T('newRecord', {p: r.prevBest}) : T('firstResult'));
     else bestNote.textContent = T('best', {p: r.prevBest});
     var rlw = document.getElementById('result-level-wrap');
-    rlw.hidden = !hasLevels();
-    if(!rlw.hidden){
+    rlw.hidden = false;
+    {
       var next = (r.pct >= 80 && !r.partial && typeof state.level === 'number' && state.level < 3) ? state.level + 1 : null;
       renderLevelSwitch(document.getElementById('result-level'), next);
     }
