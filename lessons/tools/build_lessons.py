@@ -12,7 +12,7 @@ warm-up built from the lesson's glossary (replaces the stock «Великаны 
 off the task cards into a hidden «Ответы» block, examples split into labelled cards, myth → fix, etc.
 Usage: python3 lessons/tools/build_lessons.py [path-to-q2]
 """
-import json, os, re, sys, shutil, glob
+import filecmp, json, os, re, sys, shutil, glob
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -189,13 +189,26 @@ def lesson(D, key):
             if isinstance(x, list): return [nb(v) for v in x]
             if isinstance(x, dict): return {k: nb(v) for k, v in x.items()}
             return x
+        if B.get("talk"):   # TALK mode: lesson as a talk — stories, cases, props-free scenes, dictionary
+            EXF = os.path.join(SRC, "boost", "_examples.json"); EX = json.load(open(EXF, encoding="utf-8")) if os.path.exists(EXF) else {}
+            def ex_for(term):
+                t = term.strip().lower(); t2 = re.sub(r"\s*\([^)]*\)", "", t).strip()
+                sen = (EX.get("s|" + t2) or EX.get("s|" + t)) if int(key[:2]) >= 7 else None
+                return EX.get(key + "|" + t2) or EX.get(key + "|" + t) or sen or EX.get(t) or EX.get(t2) or ""
+            L["glossary"] = [dict(g, ex=ex_for(g["term"])) for g in L["glossary"][:6]]
+            for k in ("warm", "concepts", "steps", "examples", "photo", "check", "support", "advanced"): L.pop(k, None)
+            if not re.match(r"(30|31)$", key[3:]): L["cards"] = []
+            PROPS = re.compile(r"лист|бумаг|маркер|карточк|ножниц|клей|фломастер|ватман|стикер|ручк|карандаш|кубик|мяч|коробк|монет|купюр|скотч|распечат|раздат|плакат|постер|нарисуй|рисуе|рисуют|нарисов|ценник|табличк|А3|А4", re.I)
+            acts = [a for a in L.get("practice", []) if a.get("type") == "case" and not PROPS.search(json.dumps(a, ensure_ascii=False))][:1]
+            L["practice"] = [dict(a, teams="Команды: 1 минута — что бы вы сделали на месте героя? Каждая команда называет один довод вслух.") for a in acts]
+            B.pop("projects", None)
         L["boost"] = nb(B)
         for k in ("goal", "criteria", "result", "stages", "scheme", "kz", "world", "fact"): L.pop(k, None)
         if os.path.exists(deck):   # the PRO deck replaces the classic one under the same asset name
             asset = f"qsbi-g{key[:2]}-l{key[3:]}.pptx"
             L["deck"] = {"url": RELEASE_URL + asset, "name": (D.get("file") or "").replace(".docx", ".pptx"), "mb": round(os.path.getsize(deck) / 1e6, 1)}
             rel = os.path.join(OUT, "tools", "release", asset)
-            if not os.path.exists(rel) or os.path.getsize(rel) != os.path.getsize(deck): shutil.copyfile(deck, rel)
+            if not os.path.exists(rel) or not filecmp.cmp(rel, deck, shallow=False): shutil.copyfile(deck, rel)
         return L
     if os.path.exists(deck):
         asset = f"qsbi-g{key[:2]}-l{key[3:]}.pptx"

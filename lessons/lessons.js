@@ -112,7 +112,24 @@
         '<ol class="stages">' + L.stages.map(function (s, i) { return '<li><i class="c' + (i % 6) + '"></i><b>' + esc(s.stage) + '</b><span>' + s.min + ' мин</span></li>'; }).join('') + '</ol>');
     }
 
-    if ((L.glossary || []).length) add('gloss', 'Словарь урока', 'Нажмите на карточку — увидите объяснение',
+    var TK = B && B.talk;
+    if (TK && (L.glossary || []).length) {
+      L.glossary.forEach(function (g, i, all) {
+        var m = g.term.match(/^(.*?)\s*\(([^)]*)\)\s*(.*)$/), head = m ? (m[1] + (m[3] ? ' ' + m[3] : '')).trim() : g.term, gl = m ? m[2] : '';
+        add('dict', 'Словарь урока · слово ' + (i + 1) + ' из ' + all.length, head,
+          (gl ? '<p class="dgloss">англ. ' + esc(gl) + '</p>' : '') + '<p class="ddef">' + esc(g.def) + '</p>' +
+          (g.ex ? '<div class="dex"><span class="lab">Пример</span><p>' + esc(g.ex) + '</p></div>' : '') +
+          '<div class="dtabs">' + all.map(function (h, j) { return '<span' + (j === i ? ' class="on"' : '') + '>' + esc(h.term.trim()[0].toUpperCase()) + '</span>'; }).join('') + '</div>' +
+          '<span class="chip dnote">' + ic('pen') + ' Запишите в тетрадь</span>', 'sdict dc' + (i % 4));
+      });
+    }
+    if (TK && TK.big) add('big', 'Главная мысль урока', '', '<p class="tbig">' + esc(TK.big) + '</p>' + (TK.sub ? '<p class="tsub">' + esc(TK.sub) + '</p>' : ''), 'sdark stbig');
+    if (TK) (TK.ideas || []).forEach(function (d, i, all) {
+      add('idea', 'Мысль ' + (i + 1) + ' из ' + all.length, d.h,
+        (d.t ? '<p class="big">' + esc(d.t) + '</p>' : '') +
+        '<div class="story"><span class="lab">' + ic('sparkles') + ' История' + (d.who ? ' · ' + esc(d.who) : '') + '</span><p>' + esc(d.story) + '</p>' + (d.src ? '<em class="src">' + esc(d.src) + '</em>' : '') + '</div>', 'sidea si' + (i % 3));
+    });
+    if (!TK && (L.glossary || []).length) add('gloss', 'Словарь урока', 'Нажмите на карточку — увидите объяснение',
       '<div class="flips">' + L.glossary.map(function (g) { return '<button class="flip"><span class="f">' + esc(g.term) + '</span><span class="b">' + esc(g.def) + '</span></button>'; }).join('') + '</div>' +
       (L.english ? '<p class="eng">' + ic('globe') + ' <b>English:</b> ' + esc(L.english) + '</p>' : ''));
 
@@ -152,6 +169,18 @@
     // ---- practice: rendered by practicum/practice-render.js (shared with the practicum section)
     (L.practice || []).forEach(function (a, n) { QSBI_PRACTICE.slides(a, n, L.practice.length).forEach(function (x) { S.push(x); }); });
 
+    if (TK && (TK.cases || []).length) add('cases', 'Кейсы для обдумывания · компании выдуманные', 'Помогите этим компаниям',
+      '<div class="cases">' + TK.cases.map(function (c, i) { return '<div class="case c' + (i % 4) + '"><div class="ch"><b>' + esc(c.name) + '</b><span>' + esc(c.about) + '</span></div>' +
+        '<span class="lab">Проблема</span><p>' + esc(c.problem) + '</p><div class="task"><span class="lab">Ваша задача</span><b>' + esc(c.task) + '</b></div></div>'; }).join('') + '</div>' +
+      '<div class="note">' + ic('users') + '<span>Команды выбирают компанию: 3 минуты думаем, 1 минута — решение вслух.</span></div>', 'scases');
+    if (TK) (TK.scenes || []).forEach(function (sc, i, all) {
+      add('scene', 'Сценка ' + (i + 1) + ' из ' + all.length + ' · ' + (sc.min || sc.minutes) + ' мин · реквизит не нужен', sc.title,
+        '<div class="note gold">' + ic('users') + '<span>' + esc(sc.setting) + '</span></div>' +
+        '<div class="sroles">' + (sc.roles || []).slice(0, 4).map(function (r, k) { return '<div class="c' + (k % 4) + '"><b>' + esc(r[0]) + '</b><span>' + esc(r[1] || '') + '</span></div>'; }).join('') + '</div>' +
+        '<p class="src">Только голос, мимика и жесты. Остальной класс — зрители и эксперты.</p>', 'sdark sscene');
+      add('twist', 'Сценка ' + (i + 1) + ' · в разгар сцены', 'Стоп! Поворот: ' + sc.twist,
+        '<div class="ask"><span class="lab">Обсуждаем после сценки</span><p>' + esc(sc.ask) + '</p></div>', 'stwist');
+    });
     (L.cards || []).forEach(function (c) {
       var lines = c.lines.map(function (l) { var m = l.match(/^([А-ЯЁA-Za-zа-яё ]{3,20}):\s*(.*)$/); return '<li>' + (m ? '<b>' + esc(m[1]) + ':</b> ' + esc(m[2]) : esc(l)) + '</li>'; }).join('');
       var ans = c.answers.length ? '<div class="answers ans"><span class="lab">' + ic('check') + ' Ответы для проверки</span><ul>' + c.answers.map(function (a, i) {
@@ -168,6 +197,8 @@
           '<div class="pcards two"><div class="pcard c3"><span class="lab">' + ic('trophy') + ' Результат</span>' + esc(pj.result) + '</div>' +
           (pj.wow ? '<div class="pcard c1"><span class="lab">' + ic('sparkles') + ' WOW-бонус</span>' + esc(pj.wow) + '</div>' : '') + '</div>', 'sproject');
       });
+      if (TK && (TK.take || []).length) add('take', 'Что забрать с собой', 'Если запомнить только три вещи',
+        '<ol class="takes">' + TK.take.map(function (t, i) { return '<li><span class="n">' + (i + 1) + '</span><b>' + esc(t) + '</b></li>'; }).join('') + '</ol>', 'sdark stake');
       if (B.challenge) add('challenge', 'Челлендж недели · по желанию', B.challenge.title,
         '<p class="big">' + esc(B.challenge.text) + '</p>' + (B.challenge.tag ? '<span class="chip htag">' + esc(B.challenge.tag) + '</span>' : ''), 'schal');
     }
