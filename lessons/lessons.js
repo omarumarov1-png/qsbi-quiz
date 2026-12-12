@@ -53,7 +53,7 @@
     }).join('');
     app.innerHTML =
       '<section class="card hero"><span class="kick">2 четверть · уроки ' + minmax() + '</span><h1>Уроки <em>QSBI</em></h1>' +
-      '<p class="lede">Все уроки второй четверти для 1–11 классов: теория, словарь, примеры, разминки и задания с ответами. Каждый урок можно показать на доске, скачать презентацию и сразу пройти квиз.</p></section>' +
+      '<p class="lede">Все уроки второй четверти для 1–11 классов: словарь, реальные истории, кейсы и сценки без реквизита. Каждый урок можно показать на доске, скачать презентацию и сразу пройти квиз.</p></section>' +
       '<section class="card"><div class="label">Выберите класс</div><div class="chips" id="grades">' + chips + '</div></section>' +
       (g ? '<section class="stack"><div class="label">' + g + ' класс · ' + ls.length + ' ' + plural(ls.length, ['урок', 'урока', 'уроков']) + '</div><div class="grid lgrid">' + tiles + '</div></section>'
          : '<p class="lede center">Начните с выбора класса — уроки появятся здесь.</p>');
@@ -123,7 +123,9 @@
           '<span class="chip dnote">' + ic('pen') + ' Запишите в тетрадь</span>', 'sdict dc' + (i % 4));
       });
     }
-    if (TK && TK.big) add('big', 'Главная мысль урока', '', '<p class="tbig">' + esc(TK.big) + '</p>' + (TK.sub ? '<p class="tsub">' + esc(TK.sub) + '</p>' : ''), 'sdark stbig');
+    if (TK && TK.big) add('big', 'Главная мысль урока', '', '<p class="tbig">' + esc(TK.big) + '</p>' + (TK.sub ? '<p class="tsub">' + esc(TK.sub) + '</p>' : '') +
+      (L.photo ? '<p class="pcredit">Фото: ' + esc(L.photo.author) + ' / Unsplash</p>' : ''), 'sdark stbig' + (L.photo ? ' sphoto' : ''),
+      L.photo ? "--ph:url('" + L.photo.src + "')" : '');
     if (TK) (TK.ideas || []).forEach(function (d, i, all) {
       add('idea', 'Мысль ' + (i + 1) + ' из ' + all.length, d.h,
         (d.t ? '<p class="big">' + esc(d.t) + '</p>' : '') +
@@ -140,7 +142,7 @@
     if (L.scheme) add('scheme', 'Схема на доске', 'Рисуем вместе', '<div class="board"><p>' + esc(L.scheme) + '</p></div>');
     if ((L.examples || []).length) add('examples', 'Примеры', 'Как это выглядит в жизни',
       '<div class="pcards">' + L.examples.map(function (e, i) { return '<div class="pcard c' + (i % 4) + '"><span class="lab">' + esc(e.lab) + '</span>' + esc(e.text) + '</div>'; }).join('') + '</div>');
-    if (L.photo) add('photo', 'Смотрим и обсуждаем', 'Фото дня: что здесь происходит?',
+    if (L.photo && !TK) add('photo', 'Смотрим и обсуждаем', 'Фото дня: что здесь происходит?',
       '<div class="pq"><figure><img src="' + L.photo.src + '" alt="" loading="lazy"><figcaption>Фото: ' + esc(L.photo.author) + ' / Unsplash</figcaption></figure>' +
       '<div class="bubbles">' + L.photo.q.map(function (q, i) { return '<p class="bubble' + (i ? '' : ' gold') + '">' + esc(q) + '</p>'; }).join('') + '</div></div>');
     if (L.mistake) add('mistake', 'Типичная ошибка', 'Миф или правда? Разбираем ошибку',
@@ -171,7 +173,7 @@
 
     if (TK && (TK.cases || []).length) add('cases', 'Кейсы для обдумывания · компании выдуманные', 'Помогите этим компаниям',
       '<div class="cases">' + TK.cases.map(function (c, i) { return '<div class="case c' + (i % 4) + '"><div class="ch"><b>' + esc(c.name) + '</b><span>' + esc(c.about) + '</span></div>' +
-        '<span class="lab">Проблема</span><p>' + esc(c.problem) + '</p><div class="task"><span class="lab">Ваша задача</span><b>' + esc(c.task) + '</b></div></div>'; }).join('') + '</div>' +
+        '<span class="lab">Проблема</span><p>' + esc(c.problem) + '</p><div class="ctask"><span class="lab">Ваша задача</span><b>' + esc(c.task) + '</b></div></div>'; }).join('') + '</div>' +
       '<div class="note">' + ic('users') + '<span>Команды выбирают компанию: 3 минуты думаем, 1 минута — решение вслух.</span></div>', 'scases');
     if (TK) (TK.scenes || []).forEach(function (sc, i, all) {
       add('scene', 'Сценка ' + (i + 1) + ' из ' + all.length + ' · ' + (sc.min || sc.minutes) + ' мин · реквизит не нужен', sc.title,
@@ -238,6 +240,19 @@
   }
 
   // ───────── board mode: one slide at a time ─────────
+  // shrink the slide's content (never the slide) until it fits the screen — nothing may spill or need scrolling
+  function fitSlide() {
+    var s = app.querySelector('.slide.on'); if (!s || present < 0) return;
+    var parts = s.querySelectorAll(':scope > .shead, :scope > .sbody');
+    parts.forEach(function (x) { x.style.zoom = ''; });
+    for (var k = 0, z = 1; k < 6 && s.scrollHeight > s.clientHeight + 1 && z > 0.55; k++) {
+      z = Math.max(0.55, z * Math.min(0.97, s.clientHeight / s.scrollHeight));
+      parts.forEach(function (x) { x.style.zoom = z; });
+    }
+  }
+  window.addEventListener('resize', function () { requestAnimationFrame(fitSlide); });
+  app.addEventListener('click', function () { setTimeout(fitSlide, 30); });
+  app.addEventListener('load', function () { requestAnimationFrame(fitSlide); }, true);
   function openPresent(i, fromRoute) {
     i = Math.max(0, Math.min(slides.length - 1, i));
     present = i;
@@ -254,6 +269,7 @@
       document.body.appendChild(bar);
     }
     bar.querySelector('.pcount').textContent = (i + 1) + ' / ' + slides.length;
+    fitSlide(); requestAnimationFrame(fitSlide);
     var want = '#g' + cur.g + '-l' + cur.l + '-s' + (i + 1);
     if (location.hash !== want) history.replaceState(null, '', want);
   }

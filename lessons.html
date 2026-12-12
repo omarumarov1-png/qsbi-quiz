@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Уроки QSBI</title>
-<meta name="description" content="Уроки QSBI второй четверти для 1–11 классов: теория, словарь, примеры, разминки и задания с ответами. Режим показа на доске, презентации для скачивания и квиз по каждому уроку.">
+<meta name="description" content="Уроки QSBI второй четверти для 1–11 классов: словарь, реальные истории, кейсы и сценки без реквизита. Режим показа на доске, презентации для скачивания и квиз по каждому уроку.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -40,7 +40,7 @@
 .schal{background:linear-gradient(140deg,#E0185F,#FF2E7A 60%,#FF7A3C)!important} .schal .kick{color:#FFE18A}
 .htag{background:#120E26!important;color:#fff!important;border-color:#120E26!important;font-weight:800}
 /* TALK mode: dictionary pages, big idea, stories, cases, scenes, takeaways */
-.sdict{background:#FBFAFF!important;color:#120E26;position:relative;border-color:#DCD6F5!important}
+.sdict{background:#FBFAFF!important;color:#120E26;position:relative;border-color:#DCD6F5!important} .sdict>.sbody{position:static!important}
 .sdict .shead,.sdict .ddef,.sdict .dgloss,.sdict .dex,.sdict .dnote{margin-right:64px}
 .sdict .kick{color:#5B3FE0} .sdict.dc1 .kick{color:#E0185F} .sdict.dc2 .kick{color:#0F8A6A} .sdict.dc3 .kick{color:#A86A00}
 .sdict h2{font-size:clamp(32px,6.4vw,64px)!important;line-height:1.02;color:#120E26;border-bottom:3px solid #120E26;padding-bottom:12px;margin:0}
@@ -64,7 +64,7 @@
 .case .ch{padding:10px 12px;color:#120E26} .case.c0 .ch{background:#FFC93C} .case.c1 .ch{background:#3EC6FF} .case.c2 .ch{background:#00E5A8} .case.c3 .ch{background:#FF8AB3}
 .case .ch b{display:block;font:800 17px var(--display)} .case .ch span{font-size:13px;opacity:.8}
 .case .lab{padding:0 12px;font:800 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--pink)} .case p{margin:0;padding:0 12px;font-weight:600}
-.case .task{margin:auto 10px 0;background:#120E26;color:#fff;border-radius:12px;padding:8px 10px} .case .task .lab{padding:0;color:#FFC93C;display:block} .case .task b{color:#fff}
+.case .ctask{margin:auto 10px 0;background:#120E26;color:#fff;border-radius:12px;padding:8px 10px} .case .ctask .lab{padding:0;color:#FFC93C;display:block} .case .ctask b{color:#fff}
 .sroles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .sroles div{background:var(--surface2)!important;border:2px solid #3EC6FF;border-radius:14px;padding:10px 12px} .sroles .c1{border-color:#00E5A8} .sroles .c2{border-color:#FF2E7A} .sroles .c3{border-color:#9B7BFF}
 .sroles b{display:block;font:800 18px var(--display);color:#3EC6FF} .sroles .c1 b{color:#00E5A8} .sroles .c2 b{color:#FF2E7A} .sroles .c3 b{color:#B9A2FF}
@@ -74,6 +74,20 @@
 .ask p{margin:8px 0 0;font:700 clamp(20px,3vw,32px)/1.25 var(--display)}
 .takes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px} .takes li{display:flex;gap:12px;align-items:center;background:#fff;color:#120E26;border-radius:14px;padding:12px 14px}
 .takes .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#FFC93C;font:800 18px var(--display)} .takes b{font:700 clamp(18px,2.6vw,26px)/1.25 var(--display)}
+.slide h2,.slide p,.slide b,.slide li,.slide span{overflow-wrap:break-word}
+@media (max-width:600px){.slide p,.slide li,.slide h2{hyphens:auto;-webkit-hyphens:auto}}
+.sdict h2{font-size:clamp(28px,min(9vw,6.4vw + 8px),64px)!important}
+.stbig .tbig{font-size:clamp(24px,5.4vw,54px)}
+.sroles{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))} .sroles b{font-size:clamp(15px,2vw,18px);hyphens:auto}
+@media (max-width:600px){.sdict h2,body.presenting .slide.on.sdict h2{font-size:clamp(22px,7vw,40px)!important}.sdict .dtabs{display:none}.sdict .shead,.sdict .ddef,.sdict .dgloss,.sdict .dex,.sdict .dnote{margin-right:0}.dex{box-shadow:4px 4px 0 #120E26}}
+body.presenting .slide.on.sdict h2{font-size:clamp(40px,5.6vw,104px)!important} body.presenting .slide.on .ddef{font-size:clamp(26px,2.9vw,56px)}
+body.presenting .slide.on .dex p{font-size:clamp(20px,2.1vw,40px)} body.presenting .slide.on .dgloss{font-size:clamp(18px,1.7vw,32px)}
+body.presenting .slide.on.sdict .dtabs{width:clamp(56px,5vw,96px);padding:clamp(24px,4vh,56px) 0 calc(88px + env(safe-area-inset-bottom))}
+@media (min-width:601px){body.presenting .slide.on.sdict .shead,body.presenting .slide.on.sdict .ddef,body.presenting .slide.on.sdict .dgloss,body.presenting .slide.on.sdict .dex,body.presenting .slide.on.sdict .dnote{margin-right:clamp(64px,5.5vw,110px)}}
+body.presenting .slide.on .tbig{font-size:clamp(34px,4.4vw,84px)} body.presenting .slide.on .story p,body.presenting .slide.on .ask p,body.presenting .slide.on .takes b{font-size:clamp(20px,2.2vw,42px)}
+body.presenting .slide.on .case p,body.presenting .slide.on .case .ctask b,body.presenting .slide.on .sroles span{font-size:clamp(15px,1.45vw,28px)} body.presenting .slide.on .case .ch b,body.presenting .slide.on .sroles b{font-size:clamp(17px,1.7vw,32px)}
+.stbig.sphoto{background:linear-gradient(90deg,rgba(18,14,38,.94) 0%,rgba(18,14,38,.82) 55%,rgba(18,14,38,.45) 100%),var(--ph) center/cover no-repeat,#16132E!important;min-height:min(56vh,460px);justify-content:center}
+.stbig .pcredit{margin:auto 0 0;font-size:12px;color:rgba(255,255,255,.6)}
 </style>
 <style>
 :root{

@@ -196,7 +196,7 @@ def lesson(D, key):
                 sen = (EX.get("s|" + t2) or EX.get("s|" + t)) if int(key[:2]) >= 7 else None
                 return EX.get(key + "|" + t2) or EX.get(key + "|" + t) or sen or EX.get(t) or EX.get(t2) or ""
             L["glossary"] = [dict(g, ex=ex_for(g["term"])) for g in L["glossary"][:6]]
-            for k in ("warm", "concepts", "steps", "examples", "photo", "check", "support", "advanced"): L.pop(k, None)
+            for k in ("warm", "concepts", "steps", "examples", "check", "support", "advanced"): L.pop(k, None)
             if not re.match(r"(30|31)$", key[3:]): L["cards"] = []
             PROPS = re.compile(r"лист|бумаг|маркер|карточк|ножниц|клей|фломастер|ватман|стикер|ручк|карандаш|кубик|мяч|коробк|монет|купюр|скотч|распечат|раздат|плакат|постер|нарисуй|рисуе|рисуют|нарисов|ценник|табличк|А3|А4", re.I)
             acts = [a for a in L.get("practice", []) if a.get("type") == "case" and not PROPS.search(json.dumps(a, ensure_ascii=False))][:1]
