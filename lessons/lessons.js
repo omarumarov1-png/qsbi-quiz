@@ -64,6 +64,8 @@
   function minmax() { var a = []; GRADES.forEach(function (g) { IDX[g].forEach(function (x) { a.push(x.l); }); }); return Math.min.apply(null, a) + '–' + Math.max.apply(null, a); }
 
   // ───────── one lesson → slides ─────────
+  var LET4 = ['А', 'Б', 'В', 'Г'];
+  var CATS = { psy: 'Психология', self: 'Саморазвитие', star: 'Звёзды', biz: 'Бизнес', kz: 'Казахстан', myth: 'Миф или правда', hype: 'Хайп', ai: 'ИИ' };
   function build(L) {
     var S = [];
     function add(kind, kick, title, body, cls, style) { S.push({ kind: kind, kick: kick, title: title, body: body, cls: cls || '', style: style || '' }); }
@@ -73,6 +75,15 @@
       (L.photo ? '<figure class="tphoto"><img src="' + L.photo.src + '" alt=""><figcaption>Фото: ' + esc(L.photo.author) + ' / Unsplash</figcaption></figure>' : '') +
       '<div class="chips static">' + [L.module, L.format].filter(Boolean).map(function (x) { return '<span class="chip">' + esc(x) + '</span>'; }).join('') +
       (L.skills || []).map(function (x) { return '<span class="chip soft">' + esc(x) + '</span>'; }).join('') + '</div>', 'stitle');
+
+    var B = L.boost;
+    if (B && B.hook) {
+      var h = B.hook;
+      add('hook', 'Интрига урока · голосуем', h.q,
+        '<div class="hopts">' + h.options.map(function (o, i) { return '<div class="hopt' + (i === h.answer ? ' right' : '') + '"><span class="n">' + LET4[i] + '</span><b>' + esc(o) + '</b></div>'; }).join('') + '</div>' +
+        '<p class="hvote">' + ic('users') + ' ' + esc(h.vote || 'Голосуем: поднимите столько пальцев, какая буква — ваш ответ (А = 1, Б = 2, В = 3, Г = 4).') + '</p>' +
+        (h.reveal ? '<div class="note gold ans hrev">' + ic('bulb') + '<span>' + esc(h.reveal) + '</span></div>' : '') + reveal('Показать разгадку'), 'srev shook');
+    }
 
     var w = L.warm;
     if (w) {
@@ -125,6 +136,19 @@
         var v = L[x[0]]; return '<div class="pcard c' + (i ? 2 : 1) + '"><span class="lab">' + ic(x[1]) + ' ' + x[2] + '</span>' + esc(v.text) + (v.link ? '<em class="link">Связь с темой: ' + esc(v.link) + '</em>' : '') + '</div>'; }).join('') + '</div>');
     if (L.fact) add('fact', 'А вы знали?', 'Интересный факт из мира бизнеса', '<p class="big fact">' + ic('sparkles') + ' ' + esc(L.fact) + '</p>', 'sdark');
 
+    if (B) {
+      (B.facts || []).forEach(function (f, i, all) {
+        add('bfact', 'А вы знали? · факт ' + (i + 1) + ' из ' + all.length + ' · ' + (CATS[f.c] || 'Факт'), f.h,
+          '<p class="big">' + esc(f.t) + '</p>' + (f.q ? '<div class="ayou"><b>А ты?</b><span>' + esc(f.q) + '</span></div>' : '') +
+          (f.src ? '<p class="src">Источник: ' + esc(f.src) + '</p>' : ''), 'sfact sf' + (i % 3));
+      });
+      (B.debate || []).forEach(function (d, i, all) {
+        add('debate', 'Горячий спор' + (all.length > 1 ? ' · ' + (i + 1) + ' из ' + all.length : '') + ' · 5 мин', '«' + d.claim + '»',
+          '<div class="pcards two"><div class="pcard c2"><span class="lab">' + ic('check') + ' Согласен</span>' + esc(d.yes) + '</div>' +
+          '<div class="pcard c1"><span class="lab">' + ic('cross') + ' Не согласен</span>' + esc(d.no) + '</div></div>' +
+          '<div class="note">' + ic('users') + '<span>' + esc(d.how || 'Линия мнений: «согласен» — к окну, «не согласен» — к двери, сомневаюсь — в центр. Каждая сторона за 30 секунд приводит лучший аргумент. Можно перейти, если убедили!') + '</span></div>', 'sdebate');
+      });
+    }
     // ---- practice: rendered by practicum/practice-render.js (shared with the practicum section)
     (L.practice || []).forEach(function (a, n) { QSBI_PRACTICE.slides(a, n, L.practice.length).forEach(function (x) { S.push(x); }); });
 
@@ -134,6 +158,19 @@
         return '<li><span class="tag">' + esc(a[0] ? (/^\d+$/.test(a[0]) ? '№ ' + a[0] : a[0]) : String(i + 1)) + '</span>' + esc(a[1]) + '</li>'; }).join('') + '</ul></div>' + reveal() : '';
       add('card', 'Карточка ' + c.n + ' · задание', c.title, '<ul class="task">' + lines + '</ul>' + (c.hand ? '<div class="note gold">' + ic('check') + '<span>' + esc(c.hand) + '</span></div>' : '') + ans, c.answers.length ? 'srev' : '');
     });
+
+    if (B) {
+      (B.projects || []).forEach(function (pj, i, all) {
+        add('gproject', 'Групповой проект ' + (i + 1) + '/' + all.length + ' · ' + pj.minutes + ' мин · ' + (pj.team || 'команды по 4–5'), pj.title,
+          '<span class="chip pfmt">' + esc(pj.format) + '</span><p class="big">' + esc(pj.task) + '</p>' +
+          '<div class="pgrid"><ol class="flow">' + (pj.steps || []).slice(0, 4).map(function (t, k) { return '<li><span class="n">' + (k + 1) + '</span><p>' + esc(t) + '</p></li>'; }).join('') + '</ol>' +
+          '<div class="roles"><span class="lab">' + ic('users') + ' Роли в команде</span><ul>' + (pj.roles || []).slice(0, 5).map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') + '</ul></div></div>' +
+          '<div class="pcards two"><div class="pcard c3"><span class="lab">' + ic('trophy') + ' Результат</span>' + esc(pj.result) + '</div>' +
+          (pj.wow ? '<div class="pcard c1"><span class="lab">' + ic('sparkles') + ' WOW-бонус</span>' + esc(pj.wow) + '</div>' : '') + '</div>', 'sproject');
+      });
+      if (B.challenge) add('challenge', 'Челлендж недели · по желанию', B.challenge.title,
+        '<p class="big">' + esc(B.challenge.text) + '</p>' + (B.challenge.tag ? '<span class="chip htag">' + esc(B.challenge.tag) + '</span>' : ''), 'schal');
+    }
 
     if (L.homework || L.support || L.advanced) add('home', 'Дома', 'Домашнее задание',
       (L.homework ? '<p class="big">' + ic('pen') + ' ' + esc(L.homework) + '</p>' : '') +
@@ -152,7 +189,9 @@
   }
 
   function page(L) {
-    var deck = L.deck ? '<a class="btn btn-ghost" href="' + L.deck.url + '" download>' + ic('download') + ' Скачать презентацию <small>.pptx · ' + String(L.deck.mb).replace('.', ',') + ' МБ</small></a>' : '';
+    var mb = function (x) { return String(x).replace('.', ','); };
+    var deck = L.deck ? '<a class="btn ' + (L.deck.pro ? 'btn-primary' : 'btn-ghost') + '" href="' + L.deck.url + '" download>' + ic('download') + ' Скачать презентацию' + (L.deck.pro ? ' PRO' : '') + ' <small>.pptx · ' + mb(L.deck.mb) + ' МБ</small></a>' : '';
+    if (L.classic) deck += '<a class="btn btn-ghost" href="' + L.classic.url + '" download>' + ic('download') + ' Классическая версия <small>' + mb(L.classic.mb) + ' МБ</small></a>';
     app.innerHTML =
       '<nav class="crumbs"><a href="#g' + L.g + '">' + ic('chevl') + ' ' + L.g + ' класс</a></nav>' +
       '<div class="actions card"><button class="btn btn-pink" id="present">' + ic('play') + ' Показать на доске</button>' + deck +

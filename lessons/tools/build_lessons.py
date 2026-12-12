@@ -20,6 +20,15 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/qsbi-presentat
 OUT = os.path.join(ROOT, "lessons")
 RELEASE_TAG = "slides-q2"
 RELEASE_URL = f"https://github.com/omarumarov1-png/qsbi-quiz/releases/download/{RELEASE_TAG}/"
+PRO_TAG = "slides-pro"
+PRO_URL = f"https://github.com/omarumarov1-png/qsbi-quiz/releases/download/{PRO_TAG}/"
+FACTS = None
+def facts_bank():
+    global FACTS
+    if FACTS is None:
+        f = os.path.join(SRC, "boost", "_facts.json")
+        FACTS = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+    return FACTS
 
 def uc(t): return t[:1].upper() + t[1:] if t else t
 def sentences(t):
@@ -171,7 +180,28 @@ def lesson(D, key):
         dst = os.path.join(OUT, "img", key + ".jpg")
         if not os.path.exists(dst):
             im = Image.open(ph).convert("RGB"); im.thumbnail((1100, 1100), Image.LANCZOS); im.save(dst, "JPEG", quality=70, optimize=True, progressive=True)
+    # PRO lessons (q2/boost/<key>.json): intrigue, facts, debates, group projects, challenge; teacher-only info blocks dropped
+    bf = os.path.join(SRC, "boost", key + ".json")
     deck = os.path.join(SRC, "out", key + ".pptx")
+    if os.path.exists(bf):
+        B = json.load(open(bf, encoding="utf-8")); FB = facts_bank()
+        B["facts"] = [dict(FB[i], id=i) for i in B.get("facts", []) if i in FB]
+        def nb(x):
+            if isinstance(x, str): return re.sub(r"(?<=\d) (?=\d{3}\b)", "\u00a0", x)
+            if isinstance(x, list): return [nb(v) for v in x]
+            if isinstance(x, dict): return {k: nb(v) for k, v in x.items()}
+            return x
+        L["boost"] = nb(B)
+        for k in ("goal", "criteria", "result", "stages", "scheme", "kz", "world", "fact"): L.pop(k, None)
+        rel = os.path.join(OUT, "tools", "release", f"qsbi-g{key[:2]}-l{key[3:]}.pptx")
+        if os.path.exists(rel):   # the classic deck stays downloadable from the old release
+            L["classic"] = {"url": RELEASE_URL + os.path.basename(rel), "mb": round(os.path.getsize(rel) / 1e6, 1)}
+        if os.path.exists(deck):
+            asset = f"qsbi-g{key[:2]}-l{key[3:]}-pro.pptx"
+            L["deck"] = {"url": PRO_URL + asset, "pro": True, "name": (D.get("file") or "").replace(".docx", ".pptx"), "mb": round(os.path.getsize(deck) / 1e6, 1)}
+            dst = os.path.join(OUT, "tools", "release-pro", asset)
+            if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(deck): shutil.copyfile(deck, dst)
+        return L
     if os.path.exists(deck):
         asset = f"qsbi-g{key[:2]}-l{key[3:]}.pptx"
         L["deck"] = {"url": RELEASE_URL + asset, "name": (D.get("file") or "").replace(".docx", ".pptx"), "mb": round(os.path.getsize(deck) / 1e6, 1)}
@@ -180,7 +210,7 @@ def lesson(D, key):
     return L
 
 def main():
-    for d in ("data", "img", "tools/release"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
+    for d in ("data", "img", "tools/release", "tools/release-pro"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
     by_grade, problems = {}, []
     for f in sorted(glob.glob(os.path.join(SRC, "data", "*.json"))):
         key = os.path.basename(f)[:-5]
