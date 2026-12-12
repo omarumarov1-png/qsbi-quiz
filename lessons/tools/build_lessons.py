@@ -20,8 +20,6 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/qsbi-presentat
 OUT = os.path.join(ROOT, "lessons")
 RELEASE_TAG = "slides-q2"
 RELEASE_URL = f"https://github.com/omarumarov1-png/qsbi-quiz/releases/download/{RELEASE_TAG}/"
-PRO_TAG = "slides-pro"
-PRO_URL = f"https://github.com/omarumarov1-png/qsbi-quiz/releases/download/{PRO_TAG}/"
 FACTS = None
 def facts_bank():
     global FACTS
@@ -193,14 +191,11 @@ def lesson(D, key):
             return x
         L["boost"] = nb(B)
         for k in ("goal", "criteria", "result", "stages", "scheme", "kz", "world", "fact"): L.pop(k, None)
-        rel = os.path.join(OUT, "tools", "release", f"qsbi-g{key[:2]}-l{key[3:]}.pptx")
-        if os.path.exists(rel):   # the classic deck stays downloadable from the old release
-            L["classic"] = {"url": RELEASE_URL + os.path.basename(rel), "mb": round(os.path.getsize(rel) / 1e6, 1)}
-        if os.path.exists(deck):
-            asset = f"qsbi-g{key[:2]}-l{key[3:]}-pro.pptx"
-            L["deck"] = {"url": PRO_URL + asset, "pro": True, "name": (D.get("file") or "").replace(".docx", ".pptx"), "mb": round(os.path.getsize(deck) / 1e6, 1)}
-            dst = os.path.join(OUT, "tools", "release-pro", asset)
-            if not os.path.exists(dst) or os.path.getsize(dst) != os.path.getsize(deck): shutil.copyfile(deck, dst)
+        if os.path.exists(deck):   # the PRO deck replaces the classic one under the same asset name
+            asset = f"qsbi-g{key[:2]}-l{key[3:]}.pptx"
+            L["deck"] = {"url": RELEASE_URL + asset, "name": (D.get("file") or "").replace(".docx", ".pptx"), "mb": round(os.path.getsize(deck) / 1e6, 1)}
+            rel = os.path.join(OUT, "tools", "release", asset)
+            if not os.path.exists(rel) or os.path.getsize(rel) != os.path.getsize(deck): shutil.copyfile(deck, rel)
         return L
     if os.path.exists(deck):
         asset = f"qsbi-g{key[:2]}-l{key[3:]}.pptx"
@@ -210,7 +205,7 @@ def lesson(D, key):
     return L
 
 def main():
-    for d in ("data", "img", "tools/release", "tools/release-pro"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
+    for d in ("data", "img", "tools/release"): os.makedirs(os.path.join(OUT, d), exist_ok=True)
     by_grade, problems = {}, []
     for f in sorted(glob.glob(os.path.join(SRC, "data", "*.json"))):
         key = os.path.basename(f)[:-5]

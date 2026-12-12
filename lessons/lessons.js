@@ -191,7 +191,6 @@
   function page(L) {
     var mb = function (x) { return String(x).replace('.', ','); };
     var deck = L.deck ? '<a class="btn ' + (L.deck.pro ? 'btn-primary' : 'btn-ghost') + '" href="' + L.deck.url + '" download>' + ic('download') + ' Скачать презентацию' + (L.deck.pro ? ' PRO' : '') + ' <small>.pptx · ' + mb(L.deck.mb) + ' МБ</small></a>' : '';
-    if (L.classic) deck += '<a class="btn btn-ghost" href="' + L.classic.url + '" download>' + ic('download') + ' Классическая версия <small>' + mb(L.classic.mb) + ' МБ</small></a>';
     app.innerHTML =
       '<nav class="crumbs"><a href="#g' + L.g + '">' + ic('chevl') + ' ' + L.g + ' класс</a></nav>' +
       '<div class="actions card"><button class="btn btn-pink" id="present">' + ic('play') + ' Показать на доске</button>' + deck +
