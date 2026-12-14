@@ -74,8 +74,10 @@
 .ask p{margin:8px 0 0;font:700 clamp(20px,3vw,32px)/1.25 var(--display)}
 .takes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px} .takes li{display:flex;gap:12px;align-items:center;background:#fff;color:#120E26;border-radius:14px;padding:12px 14px}
 .takes .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#FFC93C;font:800 18px var(--display)} .takes b{font:700 clamp(18px,2.6vw,26px)/1.25 var(--display)}
-.slide h2,.slide p,.slide b,.slide li,.slide span{overflow-wrap:break-word}
-@media (max-width:600px){.slide p,.slide li,.slide h2{hyphens:auto;-webkit-hyphens:auto}}
+.slide p,.slide b,.slide li,.slide span{overflow-wrap:break-word}
+.slide h2{overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important;-webkit-hyphens:manual!important}
+.slide h2.wb{overflow-wrap:anywhere!important;hyphens:auto!important;-webkit-hyphens:auto!important}
+@media (max-width:600px){.slide p,.slide li{hyphens:auto;-webkit-hyphens:auto}}
 .sdict h2{font-size:clamp(28px,min(9vw,6.4vw + 8px),64px)!important}
 .stbig .tbig{font-size:clamp(24px,5.4vw,54px)}
 .sroles{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))} .sroles b{font-size:clamp(15px,2vw,18px);hyphens:auto}

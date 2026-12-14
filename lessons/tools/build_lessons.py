@@ -180,7 +180,9 @@ def lesson(D, key):
             im = Image.open(ph).convert("RGB"); im.thumbnail((1100, 1100), Image.LANCZOS); im.save(dst, "JPEG", quality=70, optimize=True, progressive=True)
     # PRO lessons (q2/boost/<key>.json): intrigue, facts, debates, group projects, challenge; teacher-only info blocks dropped
     bf = os.path.join(SRC, "boost", key + ".json")
-    deck = os.path.join(SRC, "out", key + ".pptx")
+    # decks rendered from these web lessons (identical look) win over the old pptxgenjs renders
+    deck = os.path.join(SRC, "web_decks", key + ".pptx")
+    if not os.path.exists(deck): deck = os.path.join(SRC, "out", key + ".pptx")
     if os.path.exists(bf):
         B = json.load(open(bf, encoding="utf-8")); FB = facts_bank()
         B["facts"] = [dict(FB[i], id=i) for i in B.get("facts", []) if i in FB]

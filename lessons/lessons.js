@@ -230,6 +230,8 @@
       '<a class="btn btn-ghost" href="index.html?g=' + L.g + '&l=' + L.l + '">' + ic('rocket') + ' Квиз по уроку</a></div>' +
       '<div class="slides" id="slides">' + slides.map(slideHtml).join('') + '</div>' + neighbours(L);
     document.title = 'Урок ' + L.l + ' · ' + L.topic + ' · ' + L.g + ' класс';
+    requestAnimationFrame(function () { fitWords(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (present < 0) fitWords(); });
     document.getElementById('present').onclick = function () { go('#g' + L.g + '-l' + L.l + '-s1'); };
     window.scrollTo(0, 0);
   }
@@ -241,8 +243,22 @@
 
   // ───────── board mode: one slide at a time ─────────
   // shrink the slide's content (never the slide) until it fits the screen — nothing may spill or need scrolling
+  // headings never break inside a word: shrink the font until the longest word fits; break only as a last resort
+  function fitWords(scope) {
+    (scope || app).querySelectorAll('.slide h2').forEach(function (h) {
+      h.style.removeProperty('font-size'); h.classList.remove('wb');
+      if (!h.offsetParent || h.scrollWidth <= h.clientWidth + 1) return;
+      var fs = parseFloat(getComputedStyle(h).fontSize);
+      for (var k = 0; k < 10 && h.scrollWidth > h.clientWidth + 1 && fs > 16; k++) {
+        fs = Math.max(16, fs * Math.min(0.97, h.clientWidth / h.scrollWidth));
+        h.style.setProperty('font-size', fs + 'px', 'important');
+      }
+      if (h.scrollWidth > h.clientWidth + 1) h.classList.add('wb');
+    });
+  }
   function fitSlide() {
-    var s = app.querySelector('.slide.on'); if (!s || present < 0) return;
+    var s = app.querySelector('.slide.on'); if (!s || present < 0) { fitWords(); return; }
+    fitWords(s);
     var parts = s.querySelectorAll(':scope > .shead, :scope > .sbody');
     parts.forEach(function (x) { x.style.zoom = ''; });
     for (var k = 0, z = 1; k < 6 && s.scrollHeight > s.clientHeight + 1 && z > 0.55; k++) {
@@ -281,6 +297,7 @@
     var bar = document.getElementById('pbar'); if (bar) bar.remove(); blackout(false);
     if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
     if (!fromRoute && cur) history.replaceState(null, '', '#g' + cur.g + '-l' + cur.l);
+    requestAnimationFrame(function () { fitWords(); });
   }
   function step(d) { if (present >= 0) openPresent(present + d); }
 
