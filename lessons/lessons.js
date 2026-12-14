@@ -77,8 +77,8 @@
       (L.skills || []).map(function (x) { return '<span class="chip soft">' + esc(x) + '</span>'; }).join('') + '</div>', 'stitle');
 
     var B = L.boost;
-    if (B && B.hook) {
-      var h = B.hook;
+    if ((B && B.hook) || L.hook) {
+      var h = (B && B.hook) || L.hook;
       add('hook', 'Интрига урока · голосуем', h.q,
         '<div class="hopts">' + h.options.map(function (o, i) { return '<div class="hopt' + (i === h.answer ? ' right' : '') + '"><span class="n">' + LET4[i] + '</span><b>' + esc(o) + '</b></div>'; }).join('') + '</div>' +
         '<p class="hvote">' + ic('users') + ' ' + esc(h.vote || 'Голосуем: поднимите столько пальцев, какая буква — ваш ответ (А = 1, Б = 2, В = 3, Г = 4).') + '</p>' +
@@ -205,6 +205,14 @@
         '<p class="big">' + esc(B.challenge.text) + '</p>' + (B.challenge.tag ? '<span class="chip htag">' + esc(B.challenge.tag) + '</span>' : ''), 'schal');
     }
 
+    if (L.l !== 30) {   // reflection: 2 minutes before homework / quiz
+      var words = (L.glossary || []).slice(0, 6).map(function (x) { return '<span class="chip">' + esc(x.term.replace(/\s*\([^)]*\)/, '')) + '</span>'; }).join('');
+      add('reflect', 'Рефлексия · 2 минуты', 'Что мы сегодня поняли?',
+        '<div class="pcards">' + [['c1', 'Сегодня я узнал(а)…'], ['c2', 'Это пригодится мне, когда…'], ['c3', 'Мне пока непонятно…']].map(function (x) {
+          return '<div class="pcard ' + x[0] + '"><b class="rfl">' + x[1] + '</b></div>'; }).join('') + '</div>' +
+        (words ? '<p class="hvote">' + ic('users') + ' Объясните соседу одно слово урока своими словами:</p><div class="chips static">' + words + '</div>' : '') +
+        '<p class="hvote">' + ic('check') + ' Покажите рукой: палец вверх — всё понятно, в сторону — почти, вниз — нужна помощь.</p>', 'sreflect');
+    }
     if (L.homework || L.support || L.advanced) add('home', 'Дома', 'Домашнее задание',
       (L.homework ? '<p class="big">' + ic('pen') + ' ' + esc(L.homework) + '</p>' : '') +
       '<div class="pcards two">' + (L.support ? '<div class="pcard c1"><span class="lab">Если трудно</span>' + esc(L.support) + '</div>' : '') +

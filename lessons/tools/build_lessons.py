@@ -212,6 +212,10 @@ def lesson(D, key):
             rel = os.path.join(OUT, "tools", "release", asset)
             if not os.path.exists(rel) or not filecmp.cmp(rel, deck, shallow=False): shutil.copyfile(deck, rel)
         return L
+    HK = os.path.join(SRC, "hooks_19_21.json")   # opening vote for lessons without a PRO boost file
+    if os.path.exists(HK):
+        hk = json.load(open(HK, encoding="utf-8")).get(key)
+        if hk: L["hook"] = hk
     if os.path.exists(deck):
         asset = f"qsbi-g{key[:2]}-l{key[3:]}.pptx"
         L["deck"] = {"url": RELEASE_URL + asset, "name": (D.get("file") or "").replace(".docx", ".pptx"), "mb": round(os.path.getsize(deck) / 1e6, 1)}
